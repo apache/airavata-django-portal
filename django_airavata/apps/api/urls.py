@@ -90,7 +90,7 @@ urlpatterns = [
     re_path(r'^experiment-statistics',
             views.ExperimentStatisticsView.as_view(),
             name="experiment-statistics"),
-    re_path(r'ack-notifications/<slug:id>/',
+    re_path(r'ack-notifications/(?P<id>[^/]+)/',
             views.AckNotificationViewSet.as_view(), name="ack-notifications"),
     re_path(r'ack-notifications/', views.AckNotificationViewSet.as_view(),
             name="ack-notifications"),
