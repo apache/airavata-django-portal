@@ -1568,19 +1568,13 @@ class ManageNotificationViewSet(APIBackedViewSet):
 
 class AckNotificationViewSet(APIView):
 
-    def get(self, request, format=None):
-        if 'id' in request.GET:
-            notification_id = request.GET['id']
-            try:
-                notification = models.User_Notifications.objects.get(
-                    notification_id=notification_id,
-                    username=request.user.username)
-                notification.is_read = True
-                notification.save()
-            except ObjectDoesNotExist:
-                models.User_Notifications.objects.create(
-                    username=request.user.username,
-                    notification_id=notification.notificationId)
+    def get(self, request, id=None, format=None):
+        notification_id = id if id is not None else request.GET.get('id')
+        if notification_id:
+            models.User_Notifications.objects.update_or_create(
+                username=request.user.username,
+                notification_id=notification_id,
+                defaults={'is_read': True})
         return HttpResponse(status=204)
 
 

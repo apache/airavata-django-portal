@@ -474,6 +474,132 @@ class IAMUserViewSetTests(TestCase):
     GATEWAY_ID=GATEWAY_ID,
     PORTAL_ADMINS=PORTAL_ADMINS
 )
+class AckNotificationViewSetTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user('testuser')
+        self.factory = APIRequestFactory()
+
+    def _ack(self, url, user=None):
+        request = self.factory.get(url)
+        force_authenticate(request, user or self.user)
+        ack = views.AckNotificationViewSet.as_view()
+        return ack(request)
+
+    def test_ack_existing_unread_notification_marks_it_read(self):
+        from django_airavata.apps.api import models
+        models.User_Notifications.objects.create(
+            username=self.user.username,
+            notification_id="notif-1",
+            is_read=False)
+        url = reverse('django_airavata_api:ack-notifications') + "?id=notif-1"
+        response = self._ack(url)
+        self.assertEqual(204, response.status_code)
+        notification = models.User_Notifications.objects.get(
+            username=self.user.username, notification_id="notif-1")
+        self.assertTrue(notification.is_read)
+
+    def test_ack_without_existing_row_creates_read_row(self):
+        from django_airavata.apps.api import models
+        url = reverse('django_airavata_api:ack-notifications') + "?id=notif-2"
+        response = self._ack(url)
+        self.assertEqual(204, response.status_code)
+        notification = models.User_Notifications.objects.get(
+            username=self.user.username, notification_id="notif-2")
+        self.assertTrue(notification.is_read)
+
+    def test_ack_via_url_path_id(self):
+        from django.urls import resolve
+
+        from django_airavata.apps.api import models
+        url = reverse('django_airavata_api:ack-notifications') + "notif-3/"
+        match = resolve(url)
+        self.assertEqual("notif-3", match.kwargs.get("id"))
+        request = self.factory.get(url)
+        force_authenticate(request, self.user)
+        ack = views.AckNotificationViewSet.as_view()
+        response = ack(request, **match.kwargs)
+        self.assertEqual(204, response.status_code)
+        notification = models.User_Notifications.objects.get(
+            username=self.user.username, notification_id="notif-3")
+        self.assertTrue(notification.is_read)
+
+    def test_ack_without_id_is_noop(self):
+        from django_airavata.apps.api import models
+        url = reverse('django_airavata_api:ack-notifications')
+        response = self._ack(url)
+        self.assertEqual(204, response.status_code)
+        self.assertEqual(0, models.User_Notifications.objects.count())
+
+    def test_ack_does_not_touch_other_users_row(self):
+        from django_airavata.apps.api import models
+        models.User_Notifications.objects.create(
+            username="otheruser",
+            notification_id="notif-4",
+            is_read=False)
+        url = reverse('django_airavata_api:ack-notifications') + "?id=notif-4"
+        response = self._ack(url)
+        self.assertEqual(204, response.status_code)
+        other = models.User_Notifications.objects.get(
+            username="otheruser", notification_id="notif-4")
+        self.assertFalse(other.is_read)
+        own = models.User_Notifications.objects.get(
+            username=self.user.username, notification_id="notif-4")
+        self.assertTrue(own.is_read)
+
+    def test_ack_already_read_notification_stays_read(self):
+        from django_airavata.apps.api import models
+        models.User_Notifications.objects.create(
+            username=self.user.username,
+            notification_id="notif-5",
+            is_read=True)
+        url = reverse('django_airavata_api:ack-notifications') + "?id=notif-5"
+        response = self._ack(url)
+        self.assertEqual(204, response.status_code)
+        notification = models.User_Notifications.objects.get(
+            username=self.user.username, notification_id="notif-5")
+        self.assertTrue(notification.is_read)
+
+    def test_ack_with_empty_id_is_noop(self):
+        from django_airavata.apps.api import models
+        url = reverse('django_airavata_api:ack-notifications') + "?id="
+        response = self._ack(url)
+        self.assertEqual(204, response.status_code)
+        self.assertEqual(0, models.User_Notifications.objects.count())
+
+    def test_ack_via_url_path_id_with_dots(self):
+        # Airavata ids commonly contain periods
+        from django.urls import resolve
+
+        from django_airavata.apps.api import models
+        notification_id = "Notification_abc.123"
+        url = reverse('django_airavata_api:ack-notifications') + \
+            notification_id + "/"
+        match = resolve(url)
+        self.assertEqual(notification_id, match.kwargs.get("id"))
+        request = self.factory.get(url)
+        force_authenticate(request, self.user)
+        ack = views.AckNotificationViewSet.as_view()
+        response = ack(request, **match.kwargs)
+        self.assertEqual(204, response.status_code)
+        notification = models.User_Notifications.objects.get(
+            username=self.user.username, notification_id=notification_id)
+        self.assertTrue(notification.is_read)
+
+    def test_ack_unauthenticated_request_is_rejected(self):
+        from django_airavata.apps.api import models
+        url = reverse('django_airavata_api:ack-notifications') + "?id=notif-6"
+        request = self.factory.get(url)
+        ack = views.AckNotificationViewSet.as_view()
+        response = ack(request)
+        self.assertEqual(403, response.status_code)
+        self.assertEqual(0, models.User_Notifications.objects.count())
+
+
+@override_settings(
+    GATEWAY_ID=GATEWAY_ID,
+    PORTAL_ADMINS=PORTAL_ADMINS
+)
 class ExceptionHandlingTest(TestCase):
 
     def setUp(self):
