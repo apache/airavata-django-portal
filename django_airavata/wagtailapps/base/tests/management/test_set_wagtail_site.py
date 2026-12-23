@@ -1,13 +1,22 @@
+from pathlib import Path
+
 from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase, override_settings
-from wagtail.core.models import Page, Site
+from wagtail.models import Page, Site
+
+from django_airavata.wagtailapps.base.fixture_upgrade import load_fixture
+
+FIXTURES_DIR = Path(__file__).parents[2] / 'fixtures'
 
 
 @override_settings(ALLOWED_HOSTS=['example.com'],
                    PORTAL_TITLE="My Portal Title")
 class SetWagtailSiteTestCase(TestCase):
-    fixtures = ['tests/default.json']
+
+    @classmethod
+    def setUpTestData(cls):
+        load_fixture(FIXTURES_DIR / 'tests' / 'default.json')
 
     def test_with_no_sites(self):
         """No Site records, should create default one."""

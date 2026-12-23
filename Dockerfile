@@ -62,7 +62,7 @@ RUN yarn run build
 
 
 
-FROM python:3.10-slim as server-stage
+FROM python:3.12-slim as server-stage
 
 ENV PYTHONUNBUFFERED 1
 
@@ -72,7 +72,7 @@ WORKDIR /code
 COPY requirements.txt requirements-mysql.txt ./
 COPY setup.* ./
 COPY README.md .
-RUN apt-get update && apt-get install -y git gcc g++ zlib1g-dev libjpeg-dev default-libmysqlclient-dev
+RUN apt-get update && apt-get install -y git gcc g++ pkg-config zlib1g-dev libjpeg-dev default-libmysqlclient-dev
 RUN pip install --upgrade pip setuptools wheel --no-cache
 RUN pip install -r requirements.txt --no-cache
 RUN pip install -r requirements-mysql.txt --no-cache

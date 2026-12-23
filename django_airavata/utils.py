@@ -43,11 +43,18 @@ def get_unsecure_transport(hostname, port):
     return transport
 
 
+def create_secure_socket(hostname, port):
+    # TODO: validate server certificate
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return TSSLSocket.TSSLSocket(hostname, port, ssl_context=context)
+
+
 def get_secure_transport(hostname, port):
 
     # Create a socket to the Airavata Server
-    # TODO: validate server certificate
-    transport = TSSLSocket.TSSLSocket(hostname, port, validate=False)
+    transport = create_secure_socket(hostname, port)
 
     # Use Buffered Protocol to speedup over raw sockets
     transport = TTransport.TBufferedTransport(transport)
@@ -173,19 +180,13 @@ def get_thrift_client(host, port, is_secure, client_generator):
 
 class CustomThriftClient(connection_pool.ThriftClient):
     secure = False
-    validate = False
 
     @classmethod
     def get_socket_factory(cls):
         if not cls.secure:
             return super().get_socket_factory()
         else:
-            def factory(host, port):
-                return TSSLSocket.TSSLSocket(host, port,
-                                             cert_reqs=(ssl.CERT_REQUIRED
-                                                        if cls.validate
-                                                        else ssl.CERT_NONE))
-            return factory
+            return create_secure_socket
 
     def ping(self):
         try:

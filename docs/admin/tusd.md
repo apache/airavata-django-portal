@@ -10,11 +10,10 @@ highly recommended if your users will be uploading files larger than, say, 1 GB.
 
 !!! note
 
-    Version 1.0 of tusd introduces some breaking changes. The Airavata Django
-    Portal has been tested with version 0.13 of tusd.
+    The Airavata Django Portal has been tested with version 2.10.4 of tusd.
 
 Install
-[version 0.13.3 of tusd](https://github.com/tus/tusd/releases/tag/0.13.3) from
+[version 2.10.4 of tusd](https://github.com/tus/tusd/releases/tag/v2.10.4) from
 the GitHub releases page.
 
 How you install tusd is up to you, but here are some notes on a specific way to
@@ -60,7 +59,7 @@ Add the following `tus.service` file to `/etc/systemd/system/`.
 Description=Tusd
 
 [Service]
-ExecStart=/home/PORTALUSER/tusd_linux_amd64/tusd -dir /path/to/tus-temp-dir -port 10080 -behind-proxy
+ExecStart=/home/PORTALUSER/tusd_linux_amd64/tusd -upload-dir /path/to/tus-temp-dir -host 127.0.0.1 -port 10080 -behind-proxy -disable-download
 User=PORTALUSER
 Group=PORTALUSER
 

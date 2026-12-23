@@ -16,8 +16,8 @@ Django Portal locally. This will allow you to try it out and can also be used as
 a development environment. If you just want to run the Airavata Django Portal
 locally, see the Docker instructions below for a more simplified approach.
 
-The Airavata Django Portal works with Python versions 3.6 - 3.10. You'll need
-one of these versions installed locally.
+The Airavata Django Portal works with Python 3.12, which you'll
+need installed locally.
 
 You'll also need Node.js and yarn to build the JavaScript frontend code. Please
 install Node.js version 19. You

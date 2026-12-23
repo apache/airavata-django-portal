@@ -28,7 +28,6 @@ setup(
             'thrift',
             'thrift_connector',
             'wagtail',
-            'wagtailfontawesome',
             'jupyter',
             'papermill',
             "airavata-django-portal-sdk",
@@ -49,7 +48,7 @@ setup(
         'Intended Audience :: Developers',
         'License :: OSI Approved :: Apache Software License',
         'Natural Language :: English',
-        'Programming Language :: Python :: 3.6',
+        'Programming Language :: Python :: 3.12',
         'Topic :: Internet :: WWW/HTTP',
         'Topic :: Internet :: WWW/HTTP :: WSGI :: Application'
     ]

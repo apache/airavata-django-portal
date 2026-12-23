@@ -100,8 +100,8 @@ do the following:
 First, define a URL pattern that allows passing the id in urls.py:
 
 ```python
-url(r'^something/(?P<something_id>\w+)/$', views.view_something,
-    name='view_something'),
+re_path(r'^something/(?P<something_id>\w+)/$', views.view_something,
+        name='view_something'),
 ```
 
 Then define the view function in views.py:

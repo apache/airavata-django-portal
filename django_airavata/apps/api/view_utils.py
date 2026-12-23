@@ -1,10 +1,9 @@
 import logging
 import os
 from collections.__init__ import OrderedDict
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
-import pytz
 from airavata_django_portal_sdk import user_storage
 from django.conf import settings
 from django.http import Http404
@@ -208,7 +207,7 @@ def convert_utc_iso8601_to_date(iso8601_utc_string):
     # datetime instance
     timestamp = datetime.strptime(
         iso8601_utc_string, "%Y-%m-%dT%H:%M:%S.%fZ")
-    timestamp = timestamp.replace(tzinfo=pytz.UTC)
+    timestamp = timestamp.replace(tzinfo=timezone.utc)
     logger.debug("convert_utc_iso8601_to_date({})={}".format(
         iso8601_utc_string, timestamp))
     return timestamp
