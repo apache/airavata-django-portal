@@ -44,7 +44,6 @@ import UserPermission from "./models/UserPermission";
 import WorkspacePreferences from "./models/WorkspacePreferences";
 
 import CloudJobSubmissionService from "./services/CloudJobSubmissionService";
-import GlobusJobSubmissionService from "./services/GlobusJobSubmissionService";
 import LocaJobSubmissionService from "./services/LocaJobSubmissionService";
 import SshJobSubmissionService from "./services/SshJobSubmissionService";
 import UnicoreJobSubmissionService from "./services/UnicoreJobSubmissionService";
@@ -137,7 +136,6 @@ const services = {
   GatewayResourceProfileService: ServiceFactory.service(
     "GatewayResourceProfile"
   ),
-  GlobusJobSubmissionService,
   GridFTPDataMovementService,
   GroupResourceProfileService: ServiceFactory.service("GroupResourceProfiles"),
   GroupService: ServiceFactory.service("Groups"),

@@ -7,7 +7,6 @@ from datetime import datetime, timedelta
 
 from airavata.model.appcatalog.computeresource.ttypes import (
     CloudJobSubmission,
-    GlobusJobSubmission,
     LOCALSubmission,
     SSHJobSubmission,
     UnicoreJobSubmission
@@ -722,19 +721,6 @@ class CloudJobSubmissionView(APIView):
         return Response(
             thrift_utils.create_serializer(
                 CloudJobSubmission,
-                instance=job_submission).data)
-
-
-class GlobusJobSubmissionView(APIView):
-    renderer_classes = (JSONRenderer,)
-
-    def get(self, request, format=None):
-        job_submission_id = request.query_params["id"]
-        job_submission = request.airavata_client.getClo(
-            request.authz_token, job_submission_id)
-        return Response(
-            thrift_utils.create_serializer(
-                GlobusJobSubmission,
                 instance=job_submission).data)
 
 

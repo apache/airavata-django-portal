@@ -26,4 +26,7 @@ ProcessState.init([
   "FAILED",
   "CANCELLING",
   "CANCELED",
+  "QUEUED",
+  "DEQUEUING",
+  "REQUEUED",
 ]);

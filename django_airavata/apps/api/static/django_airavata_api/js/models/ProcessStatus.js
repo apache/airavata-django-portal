@@ -12,6 +12,7 @@ const FIELDS = [
   },
   "reason",
   "statusId",
+  "processId",
 ];
 
 export default class ProcessStatus extends BaseModel {
