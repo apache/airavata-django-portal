@@ -1,5 +1,9 @@
 # node image is based on Debian and includes necessary build tools
-FROM node:19.9.0 as build-stage
+FROM node:24 AS build-stage
+
+# webpack 4 needs hashes that OpenSSL 3 offers only as legacy, and one of its
+# packages declares no support for Node versions after 19
+ENV NODE_OPTIONS=--openssl-legacy-provider YARN_IGNORE_ENGINES=1
 
 # build api javascript
 # api must come first, then common, since the others depend on these
@@ -60,9 +64,17 @@ RUN yarn
 COPY ./django_airavata/apps/workspace/ .
 RUN yarn run build
 
+# only the built files; export them with docker build --target static --output DIR
+FROM scratch AS static
+COPY --from=build-stage /code/django_airavata/apps/api/static/django_airavata_api /django_airavata/apps/api/static/django_airavata_api
+COPY --from=build-stage /code/django_airavata/static/common/dist /django_airavata/static/common/dist
+COPY --from=build-stage /code/django_airavata/apps/admin/static/django_airavata_admin /django_airavata/apps/admin/static/django_airavata_admin
+COPY --from=build-stage /code/django_airavata/apps/groups/static/django_airavata_groups /django_airavata/apps/groups/static/django_airavata_groups
+COPY --from=build-stage /code/django_airavata/apps/auth/static/django_airavata_auth /django_airavata/apps/auth/static/django_airavata_auth
+COPY --from=build-stage /code/django_airavata/apps/workspace/static/django_airavata_workspace /django_airavata/apps/workspace/static/django_airavata_workspace
+COPY --from=build-stage /code/django_airavata/apps/dataparsers/static/django_airavata_dataparsers /django_airavata/apps/dataparsers/static/django_airavata_dataparsers
 
-
-FROM python:3.12-slim as server-stage
+FROM python:3.12-slim AS server-stage
 
 ENV PYTHONUNBUFFERED 1
 
@@ -82,23 +94,7 @@ COPY ./django_airavata/settings_local.py.sample ./django_airavata/settings_local
 
 COPY ./ .
 
-# Copy javascript builds from build-stage
-WORKDIR /code/django_airavata/apps/api/static/django_airavata_api
-COPY --from=build-stage /code/django_airavata/apps/api/static/django_airavata_api .
-WORKDIR /code/django_airavata/static/common/dist
-COPY --from=build-stage /code/django_airavata/static/common/dist .
-WORKDIR /code/django_airavata/apps/admin/static/django_airavata_admin
-COPY --from=build-stage /code/django_airavata/apps/admin/static/django_airavata_admin .
-WORKDIR /code/django_airavata/apps/groups/static/django_airavata_groups
-COPY --from=build-stage /code/django_airavata/apps/groups/static/django_airavata_groups .
-WORKDIR /code/django_airavata/apps/auth/static/django_airavata_auth
-COPY --from=build-stage /code/django_airavata/apps/auth/static/django_airavata_auth .
-WORKDIR /code/django_airavata/apps/workspace/static/django_airavata_workspace
-COPY --from=build-stage /code/django_airavata/apps/workspace/static/django_airavata_workspace .
-WORKDIR /code/django_airavata/apps/dataparsers/static/django_airavata_dataparsers
-COPY --from=build-stage /code/django_airavata/apps/dataparsers/static/django_airavata_dataparsers .
-
-WORKDIR /code
+COPY --from=static / .
 
 ENTRYPOINT ["/code/scripts/start-server.sh"]
 
