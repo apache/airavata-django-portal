@@ -96,6 +96,8 @@ on how to install Yarn 1 (Classic).
 
 ## Docker instructions
 
+For development only: on a server the portal runs as a system service.
+
 To run the Django Portal as a Docker container, you need a `settings_local.py`
 file which you can create from the `settings_local.py.sample` file. Then run the
 following:
