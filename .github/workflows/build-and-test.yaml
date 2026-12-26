@@ -20,13 +20,17 @@
 
 name: Build and Test
 on: [push, pull_request]
+# Same settings as the Dockerfile
+env:
+  NODE_OPTIONS: --openssl-legacy-provider
+  YARN_IGNORE_ENGINES: 1
 jobs:
   build-js:
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Use Node.js as specified in .nvmrc
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'yarn'
@@ -40,7 +44,7 @@ jobs:
       - name: Run JavaScript unit tests
         run: |
           ./test_js.sh
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v7
         with:
           name: built-javascript
           path: |
@@ -56,9 +60,9 @@ jobs:
   build-js-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Use Node.js as specified in .nvmrc
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version-file: '.nvmrc'
           cache: 'yarn'
@@ -75,9 +79,9 @@ jobs:
       matrix:
         python-version: ["3.12"]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -98,7 +102,7 @@ jobs:
           flake8 .
       # Need the built frontend client code before running some of the Django tests
       # that use the Django test Client
-      - uses: actions/download-artifact@v3
+      - uses: actions/download-artifact@v8
         with:
           name: built-javascript
           path: django_airavata

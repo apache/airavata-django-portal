@@ -34,7 +34,7 @@ def get_notifications(request):
             publishedTime = datetime.datetime.fromtimestamp(
                 notification.publishedTime / 1000)
 
-            if(expirationTime > current_time and publishedTime < current_time):
+            if (expirationTime > current_time and publishedTime < current_time):
                 notification_data['url'] = request.build_absolute_uri(
                     reverse('django_airavata_api:ack-notifications'))\
                     + "?id=" + str(notification.notificationId)
