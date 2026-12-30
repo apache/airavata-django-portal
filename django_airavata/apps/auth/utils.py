@@ -45,6 +45,7 @@ def get_service_account_authz_token():
         token_url=token_url,
         client_id=client_id,
         client_secret=client_secret,
+        scope='openid',
         verify=verify)
 
     access_token = token.get('access_token')
