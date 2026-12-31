@@ -4,6 +4,8 @@ FROM node:24 AS build-stage
 # webpack 4 needs hashes that OpenSSL 3 offers only as legacy, and one of its
 # packages declares no support for Node versions after 19
 ENV NODE_OPTIONS=--openssl-legacy-provider YARN_IGNORE_ENGINES=1
+# where the pages load their files from, if not from /static
+ARG PORTAL_STATIC_PREFIX
 
 # build api javascript
 # api must come first, then common, since the others depend on these
