@@ -18,7 +18,9 @@ from airavata.service.profile.tenant.cpi.constants import (
 )
 from airavata.service.profile.user.cpi import UserProfileService
 from airavata.service.profile.user.cpi.constants import USER_PROFILE_CPI_NAME
+from airavata_django_portal_sdk import services
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 from thrift.protocol import TBinaryProtocol
 from thrift.protocol.TMultiplexedProtocol import TMultiplexedProtocol
 from thrift.transport import TSocket, TSSLSocket, TTransport
@@ -208,55 +210,12 @@ class MultiplexThriftClientMixin:
         return factory
 
 
-class AiravataAPIThriftClient(CustomThriftClient):
-    secure = settings.AIRAVATA_API_SECURE
-
-
-class GroupManagerServiceThriftClient(MultiplexThriftClientMixin,
-                                      CustomThriftClient):
-    service_name = GROUP_MANAGER_CPI_NAME
-    secure = settings.PROFILE_SERVICE_SECURE
-
-
-class IAMAdminServiceThriftClient(MultiplexThriftClientMixin,
-                                  CustomThriftClient):
-    service_name = IAM_ADMIN_SERVICES_CPI_NAME
-    secure = settings.PROFILE_SERVICE_SECURE
-
-
 class TenantProfileServiceThriftClient(MultiplexThriftClientMixin,
                                        CustomThriftClient):
     service_name = TENANT_PROFILE_CPI_NAME
     secure = settings.PROFILE_SERVICE_SECURE
 
 
-class UserProfileServiceThriftClient(MultiplexThriftClientMixin,
-                                     CustomThriftClient):
-    service_name = USER_PROFILE_CPI_NAME
-    secure = settings.PROFILE_SERVICE_SECURE
-
-
-airavata_api_client_pool = connection_pool.ClientPool(
-    Airavata,
-    settings.AIRAVATA_API_HOST,
-    settings.AIRAVATA_API_PORT,
-    connection_class=AiravataAPIThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
-group_manager_client_pool = connection_pool.ClientPool(
-    GroupManagerService,
-    settings.PROFILE_SERVICE_HOST,
-    settings.PROFILE_SERVICE_PORT,
-    connection_class=GroupManagerServiceThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
-iamadmin_client_pool = connection_pool.ClientPool(
-    IamAdminServices,
-    settings.PROFILE_SERVICE_HOST,
-    settings.PROFILE_SERVICE_PORT,
-    connection_class=IAMAdminServiceThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
 tenant_profile_client_pool = connection_pool.ClientPool(
     TenantProfileService,
     settings.PROFILE_SERVICE_HOST,
@@ -264,10 +223,10 @@ tenant_profile_client_pool = connection_pool.ClientPool(
     connection_class=TenantProfileServiceThriftClient,
     keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
 )
-user_profile_client_pool = connection_pool.ClientPool(
-    UserProfileService,
-    settings.PROFILE_SERVICE_HOST,
-    settings.PROFILE_SERVICE_PORT,
-    connection_class=UserProfileServiceThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
+
+# The services that settings.PORTAL_SERVICES can replace; each is built on first use, once all models are loaded
+airavata_api_client_pool = SimpleLazyObject(lambda: services.get('records'))
+iamadmin_client_pool = SimpleLazyObject(lambda: services.get('accounts'))
+group_manager_client_pool = SimpleLazyObject(lambda: services.get('groups'))
+user_profile_client_pool = SimpleLazyObject(lambda: services.get('profiles'))
+jobsub = SimpleLazyObject(lambda: services.get('jobsub'))

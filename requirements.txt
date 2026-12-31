@@ -21,7 +21,7 @@ google-api-python-client==2.204.1
 grpcio-tools==1.86.1
 grpcio==1.86.1
 
-airavata-django-portal-sdk @ git+https://github.com/apache/airavata-django-portal-sdk.git@scigap-prod-202612
+airavata-django-portal-sdk @ git+https://github.com/apache/airavata-django-portal-sdk.git@9d287cba6f8c8912f4015e50041fc3efb49dffa4
 airavata-python-sdk==1.1.6
 airavata-django-portal-commons==1.0.3
 

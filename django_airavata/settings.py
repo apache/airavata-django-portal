@@ -230,6 +230,18 @@ REST_FRAMEWORK = {
     'DATETIME_FORMAT': "%Y-%m-%dT%H:%M:%S.%fZ",
 }
 
+# The portal's services, each by the path of its implementation. All default to Airavata.
+DEFAULT_PORTAL_SERVICES = {
+    'records': 'django_airavata.services.records.Records',
+    'accounts': 'django_airavata.services.accounts.Accounts',
+    'groups': 'django_airavata.services.groups.Groups',
+    'profiles': 'django_airavata.services.profiles.Profiles',
+    'jobsub': 'django_airavata.services.jobsub.Jobsub',
+}
+# Set these in settings_local.py to replace any of them, and to add the library's apps that the replacements need
+PORTAL_SERVICES = {}
+PORTAL_PLUGINS = []
+
 AUTHENTICATION_BACKENDS = [
     'django_airavata.apps.auth.backends.KeycloakBackend'
 ]
@@ -616,6 +628,8 @@ try:
     from django_airavata.settings_local import *  # noqa
 except ImportError:
     pass
+
+INSTALLED_APPS += PORTAL_PLUGINS
 
 # NOTE: custom code must be loaded last so that the above settings take effect
 # for any views, etc. defined or imported by custom code

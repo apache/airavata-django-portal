@@ -17,6 +17,7 @@ class AiravataClientMiddleware:
 
     def __call__(self, request):
         request.airavata_client = utils.airavata_api_client_pool
+        request.jobsub = utils.jobsub
         response = self.get_response(request)
 
         return response
