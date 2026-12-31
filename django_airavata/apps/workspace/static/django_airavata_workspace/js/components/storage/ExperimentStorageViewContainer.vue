@@ -5,9 +5,9 @@
         <h6 class="mb-0">Experiment Data Directory</h6>
         <b-link
           v-if="canDownloadDataDirectory"
-          :href="`/sdk/download-experiment-dir/${encodeURIComponent(
-            experimentId
-          )}/`"
+          :href="portalUrl(
+            `/sdk/download-experiment-dir/${encodeURIComponent(experimentId)}/`
+          )"
         >
           Download Zip
           <i class="fa fa-file-archive" aria-hidden="true"></i>
@@ -74,6 +74,7 @@ export default {
     },
   },
   methods: {
+    portalUrl: utils.URLUtils.portalUrl,
     loadExperimentStoragePath(path) {
       return services.ExperimentStoragePathService.get(
         {

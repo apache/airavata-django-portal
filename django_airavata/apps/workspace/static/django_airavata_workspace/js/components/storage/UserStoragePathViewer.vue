@@ -72,7 +72,7 @@
         <b-link
           v-if="includeDownloadAction && data.item.type === 'dir'"
           class="action-link"
-          :href="`/sdk/download-dir/?path=${data.item.path}`"
+          :href="portalUrl(`/sdk/download-dir/?path=${data.item.path}`)"
         >
           Download Zip
           <i class="fa fa-file-archive" aria-hidden="true"></i>
@@ -95,6 +95,7 @@
 <script>
 import UserStoragePathBreadcrumb from "./StoragePathBreadcrumb.vue";
 import { components } from "django-airavata-common-ui";
+import { utils } from "django-airavata-api";
 import UserStorageCreateView from "./UserStorageCreateView";
 import UserStorageEditViewer from "./storage-edit/UserStorageEditViewer";
 import UserStorageLink from "./storage-edit/UserStorageLink";
@@ -224,6 +225,7 @@ export default {
     },
   },
   methods: {
+    portalUrl: utils.URLUtils.portalUrl,
     getFormattedSize(size) {
       if (size > Math.pow(2, 30)) {
         return Math.round(size / Math.pow(2, 30)) + " GB";

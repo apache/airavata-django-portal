@@ -4,7 +4,7 @@ module.exports = {
   publicPath:
     process.env.NODE_ENV === "development"
       ? "http://localhost:9000/static/django_airavata_auth/dist/"
-      : "/static/django_airavata_auth/dist/",
+      : `${process.env.PORTAL_STATIC_PREFIX || "/static"}/django_airavata_auth/dist/`,
   outputDir: "./static/django_airavata_auth/dist",
   pages: {
     "user-profile": "./static/django_airavata_auth/js/entry-user-profile",

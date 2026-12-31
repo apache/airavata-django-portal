@@ -41,7 +41,7 @@
 
 <script>
 import { components } from "django-airavata-common-ui";
-import { session } from "django-airavata-api";
+import { session, utils } from "django-airavata-api";
 
 export default {
   name: "user-storage-create-view",
@@ -51,7 +51,7 @@ export default {
   computed: {
     uploadEndpoint() {
       // This endpoint can handle XHR upload or a TUS uploadURL
-      return "/api/user-storage/" + this.storagePath;
+      return utils.URLUtils.portalUrl("/api/user-storage/" + this.storagePath);
     },
     username() {
       return session.Session.username;

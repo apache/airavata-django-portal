@@ -3,6 +3,7 @@ import UserStorageContainer from "./containers/UserStorageContainer.vue";
 import UserStoragePathViewer from "./components/storage/UserStoragePathViewer.vue";
 
 import VueRouter from "vue-router";
+import { utils as apiUtils } from "django-airavata-api";
 
 const routes = [
   {
@@ -12,7 +13,7 @@ const routes = [
 ];
 const router = new VueRouter({
   mode: "history",
-  base: "/workspace/storage",
+  base: apiUtils.URLUtils.portalUrl("/workspace/storage"),
   routes: routes,
 });
 entry((Vue) => {

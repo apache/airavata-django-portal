@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import { models } from "django-airavata-api";
+import { models, utils } from "django-airavata-api";
 export default {
   name: "notebook-output-display",
   props: {
@@ -31,7 +31,7 @@ export default {
   },
   computed: {
     url() {
-      return (
+      return utils.URLUtils.portalUrl(
         "/api/notebook-output?" +
         "experiment-id=" +
         encodeURIComponent(this.experimentId) +

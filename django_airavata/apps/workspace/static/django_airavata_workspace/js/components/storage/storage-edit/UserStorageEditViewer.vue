@@ -62,6 +62,7 @@
 </template>
 
 <script>
+import { utils } from "django-airavata-api";
 import UserStorageTextEditViewer from "./UserStorageTextEditViewer";
 import UserStorageImageEditViewer from "./UserStorageImageEditViewer";
 import UserStorageDefaultEditViewer from "./UserStorageDefaultEditViewer";
@@ -99,7 +100,9 @@ export default {
       return /pdf/.test(this.mimeType);
     },
     downloadUrl() {
-      return `/sdk/download/?data-product-uri=${this.dataProductUri}`;
+      return utils.URLUtils.portalUrl(
+        `/sdk/download/?data-product-uri=${this.dataProductUri}`
+      );
     }
   },
   components: {

@@ -58,6 +58,7 @@ import ExperimentUtils from "./utils/ExperimentUtils";
 import FetchUtils from "./utils/FetchUtils";
 import PaginationIterator from "./utils/PaginationIterator";
 import StringUtils from "./utils/StringUtils";
+import URLUtils from "./utils/URLUtils";
 
 const errors = {
   ErrorUtils,
@@ -176,6 +177,7 @@ const utils = {
   FetchUtils,
   PaginationIterator,
   StringUtils,
+  URLUtils,
 };
 
 export default {

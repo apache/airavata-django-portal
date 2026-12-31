@@ -4,7 +4,7 @@ module.exports = {
   publicPath:
     process.env.NODE_ENV === "development"
       ? "http://localhost:9000/static/django_airavata_groups/dist/"
-      : "/static/django_airavata_groups/dist/",
+      : `${process.env.PORTAL_STATIC_PREFIX || "/static"}/django_airavata_groups/dist/`,
   outputDir: "./static/django_airavata_groups/dist",
   pages: {
     "group-list":

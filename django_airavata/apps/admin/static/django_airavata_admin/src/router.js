@@ -17,6 +17,7 @@ import UnverifiedEmailUserManagementContainer from "./components/users/Unverifie
 import UserManagementContainer from "./components/users/UserManagementContainer.vue";
 import NoticesManagementContainer from "./components/notices/NoticesManagementContainer.vue";
 import VueRouter from "vue-router";
+import { utils as apiUtils } from "django-airavata-api";
 
 const routes = [
   {
@@ -164,6 +165,6 @@ const routes = [
 ];
 export default new VueRouter({
   mode: "history",
-  base: "/admin/",
+  base: apiUtils.URLUtils.portalUrl("/admin/"),
   routes: routes,
 });

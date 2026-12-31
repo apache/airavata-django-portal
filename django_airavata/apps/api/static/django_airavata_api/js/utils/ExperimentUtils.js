@@ -1,4 +1,5 @@
 import { services } from "../index";
+import URLUtils from "./URLUtils";
 
 const createExperiment = async function ({
   applicationName, // name of the application interface (usually the same as the application module)
@@ -181,7 +182,7 @@ const readDataProduct = async function (
   { bodyType = "text" } = {}
 ) {
   return await fetch(
-    `/sdk/download/?data-product-uri=${encodeURIComponent(dataProductURI)}`,
+    URLUtils.portalUrl(`/sdk/download/?data-product-uri=${encodeURIComponent(dataProductURI)}`),
     {
       credentials: "same-origin",
     }

@@ -14,8 +14,8 @@
     <uppy
       class="input-file-option"
       ref="uppy"
-      xhr-upload-endpoint="/api/upload"
-      tus-upload-finish-endpoint="/api/tus-upload-finish"
+      :xhr-upload-endpoint="utils.URLUtils.portalUrl('/api/upload')"
+      :tus-upload-finish-endpoint="utils.URLUtils.portalUrl('/api/tus-upload-finish')"
       @upload-success="uploadSuccess"
       @upload-started="$emit('uploadstart')"
       @upload-finished="uploadFinished"
@@ -25,7 +25,7 @@
 </template>
 
 <script>
-import { models } from "django-airavata-api";
+import { models, utils } from "django-airavata-api";
 import { components } from "django-airavata-common-ui";
 import UserStorageFileSelectionContainer from "../../storage/UserStorageFileSelectionContainer";
 
@@ -48,6 +48,7 @@ export default {
   computed: {},
   data() {
     return {
+      utils,
       isSelectingFile: false,
     };
   },

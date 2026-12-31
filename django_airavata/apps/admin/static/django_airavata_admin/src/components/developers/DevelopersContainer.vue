@@ -6,7 +6,7 @@
       </div>
     </div>
     <b-card header="Download a settings_local.py file for local development">
-      <b-link href="/auth/settings-local">
+      <b-link :href="utils.URLUtils.portalUrl('/auth/settings-local')">
         <i class="fas fa-download"></i>
         Download
       </b-link>
@@ -14,5 +14,10 @@
   </div>
 </template>
 <script>
-export default {};
+import { utils } from "django-airavata-api";
+export default {
+  data() {
+    return { utils };
+  },
+};
 </script>

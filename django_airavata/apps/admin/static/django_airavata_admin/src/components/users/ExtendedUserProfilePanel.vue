@@ -1,7 +1,7 @@
 <template>
   <b-card header="Extended User Profile">
     <template v-if="items.length === 0">
-      <b-link href="/admin/extended-user-profile"
+      <b-link :href="utils.URLUtils.portalUrl('/admin/extended-user-profile')"
         >Add additional user profile fields for gateway users to
         complete</b-link
       >
@@ -23,7 +23,7 @@
     </b-table>
     <b-link
       v-if="items.length > 0"
-      href="/admin/extended-user-profile"
+      :href="utils.URLUtils.portalUrl('/admin/extended-user-profile')"
       class="text-muted small"
       >Add or edit these field definitions</b-link
     >
@@ -31,9 +31,12 @@
 </template>
 
 <script>
-import { models } from "django-airavata-api";
+import { models, utils } from "django-airavata-api";
 import { mapActions, mapGetters } from "vuex";
 export default {
+  data() {
+    return { utils };
+  },
   props: {
     iamUserProfile: {
       type: models.IAMUserProfile,

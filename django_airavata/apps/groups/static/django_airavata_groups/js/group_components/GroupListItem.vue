@@ -17,7 +17,7 @@
       <a
         v-if="group.isOwner || group.isAdmin"
         class="action-link"
-        :href="'/groups/edit/' + encodeURIComponent(group.id) + '/'"
+        :href="apiUtils.URLUtils.portalUrl('/groups/edit/' + encodeURIComponent(group.id) + '/')"
       >
         Edit <i class="fa fa-edit"></i>
       </a>
@@ -66,13 +66,14 @@
 </template>
 
 <script>
-import { services } from "django-airavata-api";
+import { services, utils as apiUtils } from "django-airavata-api";
 import { components } from "django-airavata-common-ui";
 
 export default {
   name: "group-list-item",
   data() {
     return {
+      apiUtils,
       show: false,
       deleteButtonVariant: "link",
       yesButtonVariant: "danger",

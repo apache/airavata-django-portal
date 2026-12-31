@@ -10,7 +10,7 @@
 <script>
 import ParserEditor from "../parser-components/ParserEditor.vue";
 
-import { services } from "django-airavata-api";
+import { services, utils as apiUtils } from "django-airavata-api";
 
 export default {
   name: "parser-edit-container",
@@ -30,10 +30,10 @@ export default {
   },
   methods: {
     handleSaved: function () {
-      window.location.assign("/dataparsers/");
+      window.location.assign(apiUtils.URLUtils.portalUrl("/dataparsers/"));
     },
     handleCancelled: function () {
-      window.location.assign("/dataparsers/");
+      window.location.assign(apiUtils.URLUtils.portalUrl("/dataparsers/"));
     },
   },
   computed: {},
