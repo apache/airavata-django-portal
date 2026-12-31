@@ -1459,6 +1459,7 @@ class UserStoragePathView(APIView):
             if uploaded is not None:
                 data['uploaded'] = uploaded
             data['parts'] = self._split_path(path)
+            data['path'] = path
             serializer = self.serializer_class(
                 data, context={'request': request})
             return Response(serializer.data)
