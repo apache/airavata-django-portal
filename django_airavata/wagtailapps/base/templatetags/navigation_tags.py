@@ -3,7 +3,6 @@ from django.conf import settings
 from wagtail.models import Page, Site
 
 from django_airavata.url_utils import portal_url as add_portal_prefix
-
 from django_airavata.wagtailapps.base.models import (
     Announcements,
     CustomCss,
