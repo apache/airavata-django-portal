@@ -1,3 +1,5 @@
+import tempfile
+from pathlib import Path
 from unittest.mock import MagicMock, call, patch
 
 from airavata.model.appcatalog.gatewaygroups.ttypes import GatewayGroups
@@ -474,6 +476,32 @@ class IAMUserViewSetTests(TestCase):
     GATEWAY_ID=GATEWAY_ID,
     PORTAL_ADMINS=PORTAL_ADMINS
 )
+class ExperimentArchiveViewTests(TestCase):
+
+    def test_finds_runs_that_are_only_in_the_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            live, archive = Path(directory) / "live", Path(directory) / "archive"
+            for name in ("archived", "restored"):
+                (live / "alice" / name).mkdir(parents=True)
+                (archive / "alice").mkdir(parents=True, exist_ok=True)
+                (archive / "alice" / f"{name}.tar.zst").touch()
+            (live / "alice" / "restored" / "output").touch()
+            (live / "Alice2").symlink_to(live / "alice")
+            for data_dir, expected in ((f"{live}//alice/archived/", True), (f"{live}/Alice2/archived", True),
+                                       (f"{live}/alice/restored", False),
+                                       (f"{live}/alice/never", False), (None, False)):
+                request = APIRequestFactory().get("/")
+                force_authenticate(request, User(username="alice"))
+                request.authz_token = "dummy"
+                request.airavata_client = MagicMock()
+                request.airavata_client.getExperiment.return_value.userConfigurationData.experimentDataDir = data_dir
+                with self.settings(GATEWAY_USER_DATA_ARCHIVE_DIRECTORY=str(archive),
+                                   USER_STORAGES={"default": {"OPTIONS": {"directory": str(live)}}}):
+                    response = views.ExperimentArchiveView.as_view()(request, experiment_id="run")
+                self.assertEqual(response.data["archived"], expected, data_dir)
+                self.assertEqual(response.data["created_date"] is not None, expected)
+
+
 class ExceptionHandlingTest(TestCase):
 
     def setUp(self):

@@ -14,17 +14,17 @@
         </b-link>
       </div>
     </template>
+    <b-alert v-if="archived" show variant="warning">
+      This experiment was archived on {{ experimentArchive.created_date }}.
+      Contact the gateway administrators to get its files back.
+    </b-alert>
     <experiment-storage-path-viewer
-      v-if="experimentStoragePath"
+      v-else-if="experimentStoragePath"
       :experiment-storage-path="experimentStoragePath"
       :experiment-id="experimentId"
       @directory-selected="directorySelected"
       :download-in-new-window="true"
     ></experiment-storage-path-viewer>
-
-    <b-alert v-else-if="archived" show variant="warning">
-      This experiment was archived on {{ experimentArchive.created_date }}.
-    </b-alert>
     <b-alert v-else-if="experimentDataDirNotFound" show variant="warning">
       Experiment Data Directory does not exist in storage.
     </b-alert>
@@ -64,7 +64,11 @@ export default {
   },
   computed: {
     canDownloadDataDirectory() {
-      return this.experimentStoragePath && !this.experimentDataDirNotFound;
+      return (
+        this.experimentStoragePath &&
+        !this.experimentDataDirNotFound &&
+        !this.archived
+      );
     },
     archived() {
       return this.experimentArchive?.archived;

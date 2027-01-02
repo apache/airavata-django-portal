@@ -203,12 +203,10 @@ TUS_ENDPOINT = None
 # Override and set to the directory where tus uploads will be stored
 TUS_DATA_DIR = None
 
-# Max age in days after which archive_user_data will archive user data
+# Age in days after which the server archives a run
 GATEWAY_USER_DATA_ARCHIVE_MAX_AGE_DAYS = None
-# Directory in which to copy archive text listing file and tarball
+# Directory of the archived runs, each at its own path as <run>.tar.zst
 GATEWAY_USER_DATA_ARCHIVE_DIRECTORY = "/tmp"
-# Minimum size of archive file. If archive is smaller than this, the archive is aborted.
-GATEWAY_USER_DATA_ARCHIVE_MINIMUM_ARCHIVE_SIZE_GB = 1
 
 # Legacy (PGA) Portal link - provide a link to the legacy portal
 PGA_URL = None
