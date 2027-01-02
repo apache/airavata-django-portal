@@ -61,8 +61,6 @@ urlpatterns = [
             name="local_job_submission"),
     re_path(r'^job/submission/cloud', views.CloudJobSubmissionView.as_view(),
             name="cloud_job_submission"),
-    re_path(r'^job/submission/globus', views.GlobusJobSubmissionView.as_view(),
-            name="globus_job_submission"),
     re_path(r'^job/submission/ssh', views.SshJobSubmissionView.as_view(),
             name="ssh_job_submission"),
     re_path(r'^job/submission/unicore', views.UnicoreJobSubmissionView.as_view(),

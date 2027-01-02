@@ -32,7 +32,7 @@
       <b-button
         variant="success"
         v-if="!mustComplete"
-        href="/workspace/dashboard"
+        :href="apiUtils.URLUtils.portalUrl('/workspace/dashboard')"
         >Go to Dashboard</b-button
       >
     </b-card>
@@ -42,6 +42,7 @@
 <script>
 import UserProfileEditor from "../components/UserProfileEditor.vue";
 import { notifications } from "django-airavata-common-ui";
+import { utils as apiUtils } from "django-airavata-api";
 import { mapActions, mapGetters } from "vuex";
 import ExtendedUserProfileEditor from "../components/ExtendedUserProfileEditor.vue";
 
@@ -66,11 +67,12 @@ export default {
         })
       );
       // Update URL, removing the code from the query string
-      window.history.replaceState({}, "", "/auth/user-profile/");
+      window.history.replaceState({}, "", apiUtils.URLUtils.portalUrl("/auth/user-profile/"));
     }
   },
   data() {
     return {
+      apiUtils,
       invalidForm: false,
     };
   },

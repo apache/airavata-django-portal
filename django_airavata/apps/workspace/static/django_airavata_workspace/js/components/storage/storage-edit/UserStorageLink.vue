@@ -22,6 +22,7 @@
 </template>
 
 <script>
+import { utils } from "django-airavata-api";
 import UserStorageFileEditViewer from "./UserStorageEditViewer";
 
 export default {
@@ -51,7 +52,9 @@ export default {
     },
     storageFileViewRouteUrl() {
       // This endpoint can handle XHR upload or a TUS uploadURL
-      return `/workspace/storage/~?dataProductUri=${this.dataProductUri}`;
+      return utils.URLUtils.portalUrl(
+        `/workspace/storage/~?dataProductUri=${this.dataProductUri}`
+      );
     },
   },
 };

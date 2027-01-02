@@ -13,6 +13,7 @@ const FIELDS = [
   "overrideLoginUserName",
   "overrideScratchLocation",
   "overrideAllocationProjectNumber",
+  "mGroupCount",
 ];
 
 export default class ComputationalResourceSchedulingModel extends BaseModel {

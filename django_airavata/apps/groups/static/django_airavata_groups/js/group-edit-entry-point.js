@@ -1,4 +1,5 @@
 import { components, entry } from "django-airavata-common-ui";
+import { utils as apiUtils } from "django-airavata-api";
 import GroupEditContainer from "./containers/GroupEditContainer.vue";
 
 entry((Vue) => {
@@ -16,7 +17,7 @@ entry((Vue) => {
     data() {
       return {
         groupId: null,
-        next: "/groups/",
+        next: apiUtils.URLUtils.portalUrl("/groups/"),
       };
     },
     beforeMount() {

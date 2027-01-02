@@ -6,7 +6,7 @@
     <td>
       <a
         class="action-link"
-        :href="'/dataparsers/edit/' + encodeURIComponent(parser.id) + '/'"
+        :href="apiUtils.URLUtils.portalUrl('/dataparsers/edit/' + encodeURIComponent(parser.id) + '/')"
       >
         Edit <i class="fa fa-edit"></i>
       </a>
@@ -15,10 +15,12 @@
 </template>
 
 <script>
+import { utils as apiUtils } from "django-airavata-api";
 export default {
   name: "parser-list-item",
   data() {
     return {
+      apiUtils,
       show: false,
       deleteButtonVariant: "link",
       yesButtonVariant: "danger",

@@ -3,11 +3,10 @@ import json
 import logging
 import os
 import warnings
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from airavata.model.appcatalog.computeresource.ttypes import (
     CloudJobSubmission,
-    GlobusJobSubmission,
     LOCALSubmission,
     SSHJobSubmission,
     UnicoreJobSubmission
@@ -46,7 +45,6 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from django_airavata.apps.admin.models import UserDataArchiveEntry
 from django_airavata.apps.api.view_utils import (
     APIBackedViewSet,
     APIResultIterator,
@@ -267,7 +265,7 @@ class ExperimentViewSet(mixins.CreateModelMixin,
     @action(methods=['post'], detail=True)
     def cancel(self, request, experiment_id=None):
         try:
-            request.airavata_client.terminateExperiment(
+            request.jobsub.cancel(
                 request.authz_token, experiment_id, self.gateway_id)
             return Response({'success': True})
         except Exception as e:
@@ -722,19 +720,6 @@ class CloudJobSubmissionView(APIView):
         return Response(
             thrift_utils.create_serializer(
                 CloudJobSubmission,
-                instance=job_submission).data)
-
-
-class GlobusJobSubmissionView(APIView):
-    renderer_classes = (JSONRenderer,)
-
-    def get(self, request, format=None):
-        job_submission_id = request.query_params["id"]
-        job_submission = request.airavata_client.getClo(
-            request.authz_token, job_submission_id)
-        return Response(
-            thrift_utils.create_serializer(
-                GlobusJobSubmission,
                 instance=job_submission).data)
 
 
@@ -1293,15 +1278,14 @@ class ExperimentArchiveView(APIView):
             request.authz_token, experiment_id)
         result = dict(archived=False, archive_name=None, created_date=None,
                       max_age=settings.GATEWAY_USER_DATA_ARCHIVE_MAX_AGE_DAYS)
-        try:
-            archive_entry = UserDataArchiveEntry.objects.get(
-                entry_path=experiment.userConfigurationData.experimentDataDir,
-                user_data_archive__rolled_back=False)
+        # A run is archived as one file, at its own path below the archive directory. Its empty folder stays
+        user_data = os.path.realpath(settings.USER_STORAGES["default"]["OPTIONS"]["directory"])
+        folder = os.path.realpath(experiment.userConfigurationData.experimentDataDir or user_data)
+        archive_file = os.path.join(settings.GATEWAY_USER_DATA_ARCHIVE_DIRECTORY, f"{os.path.relpath(folder, user_data)}.tar.zst")
+        if os.path.isfile(archive_file) and not (os.path.isdir(folder) and os.listdir(folder)):
             result["archived"] = True
-            result["archive_name"] = archive_entry.user_data_archive.archive_name
-            result["created_date"] = archive_entry.user_data_archive.created_date
-        except UserDataArchiveEntry.DoesNotExist:
-            pass
+            result["archive_name"] = os.path.basename(archive_file)
+            result["created_date"] = datetime.fromtimestamp(os.path.getmtime(archive_file), timezone.utc)
         return Response(result, status=status.HTTP_200_OK)
 
 
@@ -1473,6 +1457,7 @@ class UserStoragePathView(APIView):
             if uploaded is not None:
                 data['uploaded'] = uploaded
             data['parts'] = self._split_path(path)
+            data['path'] = path
             serializer = self.serializer_class(
                 data, context={'request': request})
             return Response(serializer.data)

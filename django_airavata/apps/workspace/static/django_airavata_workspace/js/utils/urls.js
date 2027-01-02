@@ -1,6 +1,8 @@
+import { utils as apiUtils } from "django-airavata-api";
+
 export default {
   editExperiment(experiment) {
-    return (
+    return apiUtils.URLUtils.portalUrl(
       "/workspace/experiments/" +
       encodeURIComponent(experiment.experimentId) +
       "/edit"
@@ -10,13 +12,13 @@ export default {
     window.location.assign(this.editExperiment(experiment));
   },
   experimentsList() {
-    return "/workspace/experiments";
+    return apiUtils.URLUtils.portalUrl("/workspace/experiments");
   },
   navigateToExperimentsList() {
     window.location.assign(this.experimentsList());
   },
   viewExperiment(experiment, { launching = false } = {}) {
-    return (
+    return apiUtils.URLUtils.portalUrl(
       "/workspace/experiments/" +
       encodeURIComponent(experiment.experimentId) +
       "/" +
@@ -29,7 +31,7 @@ export default {
     );
   },
   createExperiment(appModule) {
-    return (
+    return apiUtils.URLUtils.portalUrl(
       "/workspace/applications/" +
       encodeURIComponent(appModule.appModuleId) +
       "/create_experiment"
@@ -39,17 +41,17 @@ export default {
     window.location.assign(this.createExperiment(appModule));
   },
   editProject(project) {
-    return "/workspace/projects/" + encodeURIComponent(project.projectID) + "/";
+    return apiUtils.URLUtils.portalUrl("/workspace/projects/" + encodeURIComponent(project.projectID) + "/");
   },
   projectsList() {
-    return "/workspace/projects";
+    return apiUtils.URLUtils.portalUrl("/workspace/projects");
   },
   navigateToProjectsList() {
     window.location.assign(this.projectsList());
   },
   viewGroupResourceProfile(groupResourceProfile) {
-    return `/admin/group-resource-profiles/${encodeURIComponent(
+    return apiUtils.URLUtils.portalUrl(`/admin/group-resource-profiles/${encodeURIComponent(
       groupResourceProfile.groupResourceProfileId
-    )}`;
+    )}`);
   },
 };

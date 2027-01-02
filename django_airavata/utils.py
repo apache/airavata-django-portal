@@ -18,7 +18,9 @@ from airavata.service.profile.tenant.cpi.constants import (
 )
 from airavata.service.profile.user.cpi import UserProfileService
 from airavata.service.profile.user.cpi.constants import USER_PROFILE_CPI_NAME
+from airavata_django_portal_sdk import services
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 from thrift.protocol import TBinaryProtocol
 from thrift.protocol.TMultiplexedProtocol import TMultiplexedProtocol
 from thrift.transport import TSocket, TSSLSocket, TTransport
@@ -43,11 +45,18 @@ def get_unsecure_transport(hostname, port):
     return transport
 
 
+def create_secure_socket(hostname, port):
+    # TODO: validate server certificate
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return TSSLSocket.TSSLSocket(hostname, port, ssl_context=context)
+
+
 def get_secure_transport(hostname, port):
 
     # Create a socket to the Airavata Server
-    # TODO: validate server certificate
-    transport = TSSLSocket.TSSLSocket(hostname, port, validate=False)
+    transport = create_secure_socket(hostname, port)
 
     # Use Buffered Protocol to speedup over raw sockets
     transport = TTransport.TBufferedTransport(transport)
@@ -173,19 +182,13 @@ def get_thrift_client(host, port, is_secure, client_generator):
 
 class CustomThriftClient(connection_pool.ThriftClient):
     secure = False
-    validate = False
 
     @classmethod
     def get_socket_factory(cls):
         if not cls.secure:
             return super().get_socket_factory()
         else:
-            def factory(host, port):
-                return TSSLSocket.TSSLSocket(host, port,
-                                             cert_reqs=(ssl.CERT_REQUIRED
-                                                        if cls.validate
-                                                        else ssl.CERT_NONE))
-            return factory
+            return create_secure_socket
 
     def ping(self):
         try:
@@ -207,55 +210,12 @@ class MultiplexThriftClientMixin:
         return factory
 
 
-class AiravataAPIThriftClient(CustomThriftClient):
-    secure = settings.AIRAVATA_API_SECURE
-
-
-class GroupManagerServiceThriftClient(MultiplexThriftClientMixin,
-                                      CustomThriftClient):
-    service_name = GROUP_MANAGER_CPI_NAME
-    secure = settings.PROFILE_SERVICE_SECURE
-
-
-class IAMAdminServiceThriftClient(MultiplexThriftClientMixin,
-                                  CustomThriftClient):
-    service_name = IAM_ADMIN_SERVICES_CPI_NAME
-    secure = settings.PROFILE_SERVICE_SECURE
-
-
 class TenantProfileServiceThriftClient(MultiplexThriftClientMixin,
                                        CustomThriftClient):
     service_name = TENANT_PROFILE_CPI_NAME
     secure = settings.PROFILE_SERVICE_SECURE
 
 
-class UserProfileServiceThriftClient(MultiplexThriftClientMixin,
-                                     CustomThriftClient):
-    service_name = USER_PROFILE_CPI_NAME
-    secure = settings.PROFILE_SERVICE_SECURE
-
-
-airavata_api_client_pool = connection_pool.ClientPool(
-    Airavata,
-    settings.AIRAVATA_API_HOST,
-    settings.AIRAVATA_API_PORT,
-    connection_class=AiravataAPIThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
-group_manager_client_pool = connection_pool.ClientPool(
-    GroupManagerService,
-    settings.PROFILE_SERVICE_HOST,
-    settings.PROFILE_SERVICE_PORT,
-    connection_class=GroupManagerServiceThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
-iamadmin_client_pool = connection_pool.ClientPool(
-    IamAdminServices,
-    settings.PROFILE_SERVICE_HOST,
-    settings.PROFILE_SERVICE_PORT,
-    connection_class=IAMAdminServiceThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
 tenant_profile_client_pool = connection_pool.ClientPool(
     TenantProfileService,
     settings.PROFILE_SERVICE_HOST,
@@ -263,10 +223,10 @@ tenant_profile_client_pool = connection_pool.ClientPool(
     connection_class=TenantProfileServiceThriftClient,
     keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
 )
-user_profile_client_pool = connection_pool.ClientPool(
-    UserProfileService,
-    settings.PROFILE_SERVICE_HOST,
-    settings.PROFILE_SERVICE_PORT,
-    connection_class=UserProfileServiceThriftClient,
-    keepalive=settings.THRIFT_CLIENT_POOL_KEEPALIVE
-)
+
+# The services that settings.PORTAL_SERVICES can replace; each is built on first use, once all models are loaded
+airavata_api_client_pool = SimpleLazyObject(lambda: services.get('records'))
+iamadmin_client_pool = SimpleLazyObject(lambda: services.get('accounts'))
+group_manager_client_pool = SimpleLazyObject(lambda: services.get('groups'))
+user_profile_client_pool = SimpleLazyObject(lambda: services.get('profiles'))
+jobsub = SimpleLazyObject(lambda: services.get('jobsub'))

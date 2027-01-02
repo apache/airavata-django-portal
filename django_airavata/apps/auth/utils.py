@@ -31,6 +31,9 @@ def get_authz_token(request, user=None, access_token=None):
 
 
 def get_service_account_authz_token():
+    default = settings.DEFAULT_PORTAL_SERVICES['accounts']
+    if settings.PORTAL_SERVICES.get('accounts', default) != default:  # not in Keycloak
+        return AuthzToken(accessToken='', claimsMap={'gatewayID': settings.GATEWAY_ID})
     client_id = settings.KEYCLOAK_CLIENT_ID
     client_secret = settings.KEYCLOAK_CLIENT_SECRET
     token_url = settings.KEYCLOAK_TOKEN_URL
@@ -45,6 +48,7 @@ def get_service_account_authz_token():
         token_url=token_url,
         client_id=client_id,
         client_secret=client_secret,
+        scope='openid',
         verify=verify)
 
     access_token = token.get('access_token')

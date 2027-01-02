@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import { models } from "django-airavata-api";
+import { models, utils } from "django-airavata-api";
 import { components } from "django-airavata-common-ui";
 import DefaultOutputDisplay from "./DefaultOutputDisplay";
 import HtmlOutputDisplay from "./HtmlOutputDisplay";
@@ -143,19 +143,19 @@ export default {
         },
         link: {
           component: "link-output-display",
-          url: "/api/link-output/",
+          url: utils.URLUtils.portalUrl("/api/link-output/"),
         },
         notebook: {
           component: "notebook-output-display",
-          url: "/api/notebook-output/",
+          url: utils.URLUtils.portalUrl("/api/notebook-output/"),
         },
         html: {
           component: "html-output-display",
-          url: "/api/html-output/",
+          url: utils.URLUtils.portalUrl("/api/html-output/"),
         },
         image: {
           component: "image-output-display",
-          url: "/api/image-output/",
+          url: utils.URLUtils.portalUrl("/api/image-output/"),
         },
       };
     },

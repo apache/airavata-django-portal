@@ -21,6 +21,9 @@ def save_tus_upload(upload_url, save_function):
     upload_uuid = urlparse(upload_url).path.split("/")[-1]
     upload_bin_path = os.path.join(settings.TUS_DATA_DIR,
                                    f"{upload_uuid}.bin")
+    if not os.path.exists(upload_bin_path):
+        # tusd 1.0 and later store the upload without the .bin extension
+        upload_bin_path = os.path.join(settings.TUS_DATA_DIR, upload_uuid)
     logger.debug(f"upload_bin_path={upload_bin_path}")
     upload_info_path = os.path.join(settings.TUS_DATA_DIR,
                                     f"{upload_uuid}.info")
@@ -35,7 +38,8 @@ def save_tus_upload(upload_url, save_function):
     with open(upload_info_path) as upload_info_file:
         upload_info = json.load(upload_info_file)
         filename = upload_info['MetaData']['filename']
-        filetype = upload_info['MetaData']['filetype']
+        # Missing or empty when the browser doesn't know the file's type
+        filetype = upload_info['MetaData'].get('filetype') or None
         result = save_function(upload_bin_path, filename, filetype)
     os.remove(upload_bin_path)
     os.remove(upload_info_path)

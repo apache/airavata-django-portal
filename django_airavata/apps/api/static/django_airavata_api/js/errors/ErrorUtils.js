@@ -1,3 +1,5 @@
+import URLUtils from "../utils/URLUtils";
+
 export default {
   isValidationError(error) {
     return (
@@ -46,7 +48,7 @@ export default {
    * @returns
    */
   buildLoginUrl(includeNextParameter = true) {
-    let loginUrl = "/auth/login";
+    let loginUrl = URLUtils.portalUrl("/auth/login");
     if (includeNextParameter) {
       let currentURL = window.location.pathname;
       if (window.location.search) {

@@ -1,13 +1,14 @@
 import Project from "../models/Project";
 import PaginationIterator from "../utils/PaginationIterator";
 import FetchUtils from "../utils/FetchUtils";
+import URLUtils from "../utils/URLUtils";
 
 class ProjectService {
   list(data = {}) {
     if (data && data.results) {
       return Promise.resolve(new PaginationIterator(data, Project));
     } else {
-      return fetch("/api/projects/", {
+      return fetch(URLUtils.portalUrl("/api/projects/"), {
         credentials: "include",
       })
         .then((response) => response.json())
@@ -16,7 +17,7 @@ class ProjectService {
   }
 
   listAll() {
-    return fetch("/api/projects/list_all/", {
+    return fetch(URLUtils.portalUrl("/api/projects/list_all/"), {
       credentials: "include",
     })
       .then((response) => response.json())

@@ -1,3 +1,5 @@
+import tempfile
+from pathlib import Path
 from unittest.mock import MagicMock, call, patch
 
 from airavata.model.appcatalog.gatewaygroups.ttypes import GatewayGroups
@@ -73,11 +75,11 @@ class GroupViewSetTests(TestCase):
             sender=views.GroupViewSet)
         group_create = views.GroupViewSet.as_view({'post': 'create'})
         response = group_create(request)
-        self.assertEquals(201, response.status_code)
-        self.assertEquals("abc123", response.data['id'])
+        self.assertEqual(201, response.status_code)
+        self.assertEqual("abc123", response.data['id'])
         user_added_to_group_handler.assert_called_once()
         args, kwargs = user_added_to_group_handler.call_args
-        self.assertEquals("abc123", kwargs["groups"][0].id)
+        self.assertEqual("abc123", kwargs["groups"][0].id)
         self.assertIs(user_profile, kwargs["user"])
 
     def test_update_group_sends_user_added_to_group_signal(self):
@@ -142,8 +144,8 @@ class GroupViewSetTests(TestCase):
             sender=views.GroupViewSet)
         group_update = views.GroupViewSet.as_view({'put': 'update'})
         response = group_update(request, group_id="abc123")
-        self.assertEquals(200, response.status_code)
-        self.assertEquals("abc123", response.data['id'])
+        self.assertEqual(200, response.status_code)
+        self.assertEqual("abc123", response.data['id'])
 
         # verify addUsersToGroup
         group_manager_mock.addUsersToGroup.assert_called_once()
@@ -160,7 +162,7 @@ class GroupViewSetTests(TestCase):
 
         user_added_to_group_handler.assert_called_once()
         args, kwargs = user_added_to_group_handler.call_args
-        self.assertEquals("abc123", kwargs["groups"][0].id)
+        self.assertEqual("abc123", kwargs["groups"][0].id)
         self.assertIs(user_profile, kwargs["user"])
 
 
@@ -249,7 +251,7 @@ class IAMUserViewSetTests(TestCase):
             sender=views.IAMUserViewSet)
         iam_user_update = views.IAMUserViewSet.as_view({'put': 'update'})
         response = iam_user_update(request, user_id=username)
-        self.assertEquals(200, response.status_code)
+        self.assertEqual(200, response.status_code)
 
         user_profile_mock.doesUserExist.assert_called_once()
         group_manager_mock.getAllGroupsUserBelongs.assert_called_once()
@@ -357,7 +359,7 @@ class IAMUserViewSetTests(TestCase):
             sender=views.IAMUserViewSet)
         iam_user_update = views.IAMUserViewSet.as_view({'put': 'update'})
         response = iam_user_update(request, user_id=username)
-        self.assertEquals(200, response.status_code)
+        self.assertEqual(200, response.status_code)
 
         user_profile_mock.doesUserExist.assert_called_once()
         group_manager_mock.getAllGroupsUserBelongs.assert_called_once()
@@ -457,7 +459,7 @@ class IAMUserViewSetTests(TestCase):
             sender=views.IAMUserViewSet)
         iam_user_update = views.IAMUserViewSet.as_view({'put': 'update'})
         response = iam_user_update(request, user_id=username)
-        self.assertEquals(200, response.status_code)
+        self.assertEqual(200, response.status_code)
 
         user_profile_mock.doesUserExist.assert_called_once()
         group_manager_mock.getAllGroupsUserBelongs.assert_called_once()
@@ -474,6 +476,32 @@ class IAMUserViewSetTests(TestCase):
     GATEWAY_ID=GATEWAY_ID,
     PORTAL_ADMINS=PORTAL_ADMINS
 )
+class ExperimentArchiveViewTests(TestCase):
+
+    def test_finds_runs_that_are_only_in_the_archive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            live, archive = Path(directory) / "live", Path(directory) / "archive"
+            for name in ("archived", "restored"):
+                (live / "alice" / name).mkdir(parents=True)
+                (archive / "alice").mkdir(parents=True, exist_ok=True)
+                (archive / "alice" / f"{name}.tar.zst").touch()
+            (live / "alice" / "restored" / "output").touch()
+            (live / "Alice2").symlink_to(live / "alice")
+            for data_dir, expected in ((f"{live}//alice/archived/", True), (f"{live}/Alice2/archived", True),
+                                       (f"{live}/alice/restored", False),
+                                       (f"{live}/alice/never", False), (None, False)):
+                request = APIRequestFactory().get("/")
+                force_authenticate(request, User(username="alice"))
+                request.authz_token = "dummy"
+                request.airavata_client = MagicMock()
+                request.airavata_client.getExperiment.return_value.userConfigurationData.experimentDataDir = data_dir
+                with self.settings(GATEWAY_USER_DATA_ARCHIVE_DIRECTORY=str(archive),
+                                   USER_STORAGES={"default": {"OPTIONS": {"directory": str(live)}}}):
+                    response = views.ExperimentArchiveView.as_view()(request, experiment_id="run")
+                self.assertEqual(response.data["archived"], expected, data_dir)
+                self.assertEqual(response.data["created_date"] is not None, expected)
+
+
 class ExceptionHandlingTest(TestCase):
 
     def setUp(self):
@@ -488,6 +516,6 @@ class ExceptionHandlingTest(TestCase):
         # Deliberately not authenticating user for request
         group_create = views.GroupViewSet.as_view({'post': 'create'})
         response = group_create(request)
-        self.assertEquals(403, response.status_code)
+        self.assertEqual(403, response.status_code)
         self.assertIn('is_authenticated', response.data)
         self.assertFalse(response.data['is_authenticated'])

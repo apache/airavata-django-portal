@@ -48,7 +48,7 @@
           :disabled="!isGatewayAdmin"
           >Save</b-button
         >
-        <b-button variant="secondary" class="ml-auto" href="/admin/users"
+        <b-button variant="secondary" class="ml-auto" :href="utils.URLUtils.portalUrl('/admin/users')"
           >Return to Manage Users</b-button
         >
       </div>
@@ -60,12 +60,12 @@
 import { mapActions, mapGetters } from "vuex";
 import ExtendedUserProfileFieldEditor from "./field-editors/ExtendedUserProfileFieldEditor.vue";
 import { mixins } from "django-airavata-common-ui";
-import { session } from "django-airavata-api";
+import { session, utils } from "django-airavata-api";
 export default {
   mixins: [mixins.ValidationParent],
   components: { ExtendedUserProfileFieldEditor },
   data() {
-    return {};
+    return { utils };
   },
   created() {
     this.loadExtendedUserProfileFields();

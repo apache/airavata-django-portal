@@ -3,7 +3,9 @@ import os
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
-from wagtail.core.models import Page, Site
+from wagtail.models import Page, Site
+
+from django_airavata.wagtailapps.base.fixture_upgrade import load_fixture
 
 
 class Command(BaseCommand):
@@ -33,7 +35,7 @@ class Command(BaseCommand):
             Page.objects.get(
                 title='Welcome to your new Wagtail site!').delete()
 
-        call_command('loaddata', fixture_file, verbosity=0)
+        load_fixture(fixture_file)
         call_command('set_wagtail_site')
         call_command('fix_page_revision_content_type')
 

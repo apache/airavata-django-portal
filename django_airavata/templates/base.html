@@ -150,7 +150,7 @@
     {% block header %}
     {% gateway_icon %}
     {% endblock %}
-    <div class=c-header__title><a href="/">{% block title %}{% gateway_title %}{% endblock %}</a>
+    <div class=c-header__title><a href="{{ '/'|portal_url }}">{% block title %}{% gateway_title %}{% endblock %}</a>
     </div>
     {% if user.is_authenticated %}
     <div class=c-header__controls>
@@ -253,6 +253,9 @@
   </div>
 
   <script>
+    window.AiravataPortalConfig = {
+      basePath: "{{ request.META.SCRIPT_NAME|default:''|escapejs }}"
+    };
     // provide data for initializing api's session.Session
     window.AiravataPortalSessionData = {{ user_session_data|safe }};
   </script>

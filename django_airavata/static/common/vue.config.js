@@ -1,7 +1,7 @@
 const BundleTracker = require("webpack-bundle-tracker");
 
 module.exports = {
-  publicPath: "/static/common/dist/",
+  publicPath: `${process.env.PORTAL_STATIC_PREFIX || "/static"}/common/dist/`,
   pages: {
     app: "./js/main.js",
     cms: "./js/cms.js",

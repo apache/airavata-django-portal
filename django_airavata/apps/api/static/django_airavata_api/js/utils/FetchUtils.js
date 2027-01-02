@@ -1,6 +1,7 @@
 import ErrorUtils from "../errors/ErrorUtils";
 import UnhandledErrorDispatcher from "../errors/UnhandledErrorDispatcher";
 import Cache from "./Cache";
+import URLUtils from "./URLUtils";
 
 var count = 0;
 const parseQueryParams = function (url, queryParams = "") {
@@ -200,6 +201,7 @@ export default {
       responseType = "json",
     }
   ) {
+    url = URLUtils.portalUrl(url);
     const fetchConfig = {
       method,
       headers,

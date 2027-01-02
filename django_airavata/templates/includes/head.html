@@ -17,6 +17,11 @@
     </title>
     <meta name="description" content="{% if self.search_description %}{{ self.search_description }}{% endif %}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>
+      window.AiravataPortalConfig = {
+        basePath: "{{ request.META.SCRIPT_NAME|default:''|escapejs }}"
+      };
+    </script>
     {% favicon %}
 
     {% include "../django_airavata/google_analytics.html" %}

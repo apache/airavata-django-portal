@@ -44,7 +44,6 @@ import UserPermission from "./models/UserPermission";
 import WorkspacePreferences from "./models/WorkspacePreferences";
 
 import CloudJobSubmissionService from "./services/CloudJobSubmissionService";
-import GlobusJobSubmissionService from "./services/GlobusJobSubmissionService";
 import LocaJobSubmissionService from "./services/LocaJobSubmissionService";
 import SshJobSubmissionService from "./services/SshJobSubmissionService";
 import UnicoreJobSubmissionService from "./services/UnicoreJobSubmissionService";
@@ -59,6 +58,7 @@ import ExperimentUtils from "./utils/ExperimentUtils";
 import FetchUtils from "./utils/FetchUtils";
 import PaginationIterator from "./utils/PaginationIterator";
 import StringUtils from "./utils/StringUtils";
+import URLUtils from "./utils/URLUtils";
 
 const errors = {
   ErrorUtils,
@@ -137,7 +137,6 @@ const services = {
   GatewayResourceProfileService: ServiceFactory.service(
     "GatewayResourceProfile"
   ),
-  GlobusJobSubmissionService,
   GridFTPDataMovementService,
   GroupResourceProfileService: ServiceFactory.service("GroupResourceProfiles"),
   GroupService: ServiceFactory.service("Groups"),
@@ -178,6 +177,7 @@ const utils = {
   FetchUtils,
   PaginationIterator,
   StringUtils,
+  URLUtils,
 };
 
 export default {

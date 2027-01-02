@@ -1,7 +1,8 @@
 from django import template
 from django.conf import settings
-from wagtail.core.models import Page, Site
+from wagtail.models import Page, Site
 
+from django_airavata.url_utils import portal_url as add_portal_prefix
 from django_airavata.wagtailapps.base.models import (
     Announcements,
     CustomCss,
@@ -221,3 +222,9 @@ def extra_web_resources(context):
     return {
         'extra_web_resources': extra_web_resources,
     }
+
+
+@register.filter(name="portal_url")
+def portal_url_filter(value):
+    """Add the active WSGI script prefix to root-relative CMS links."""
+    return add_portal_prefix(value)

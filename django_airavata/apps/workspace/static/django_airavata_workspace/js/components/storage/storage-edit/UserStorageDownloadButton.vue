@@ -3,6 +3,8 @@
 </template>
 
 <script>
+import { utils } from "django-airavata-api";
+
 export default {
   name: "user-storage-download-button",
   props: {
@@ -15,7 +17,9 @@ export default {
   },
   computed: {
     downloadUrl() {
-      return `/sdk/download/?data-product-uri=${this.dataProductUri}`;
+      return utils.URLUtils.portalUrl(
+        `/sdk/download/?data-product-uri=${this.dataProductUri}`
+      );
     }
   }
 };

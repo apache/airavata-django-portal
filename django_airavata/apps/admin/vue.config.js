@@ -4,7 +4,7 @@ module.exports = {
   publicPath:
     process.env.NODE_ENV === "development"
       ? "http://localhost:9000/static/django_airavata_admin/dist/"
-      : "/static/django_airavata_admin/dist/",
+      : `${process.env.PORTAL_STATIC_PREFIX || "/static"}/django_airavata_admin/dist/`,
   outputDir: "./static/django_airavata_admin/dist",
   configureWebpack: {
     plugins: [

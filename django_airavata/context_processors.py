@@ -34,7 +34,7 @@ def get_notifications(request):
             publishedTime = datetime.datetime.fromtimestamp(
                 notification.publishedTime / 1000)
 
-            if(expirationTime > current_time and publishedTime < current_time):
+            if (expirationTime > current_time and publishedTime < current_time):
                 notification_data['url'] = request.build_absolute_uri(
                     reverse('django_airavata_api:ack-notifications'))\
                     + "?id=" + str(notification.notificationId)
@@ -111,7 +111,7 @@ def _get_app_nav(request, current_app):
                for item in copy.copy(current_app.nav)
                if 'enabled' not in item or item['enabled'](request)]
         # convert "/djangoapp/path/in/app" to "path/in/app"
-        app_path = "/".join(request.path.split("/")[2:])
+        app_path = "/".join(request.path_info.split("/")[2:])
         for nav_item in nav:
             if 'active_prefixes' in nav_item:
                 if re.match("|".join(nav_item['active_prefixes']), app_path):

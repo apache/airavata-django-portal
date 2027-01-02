@@ -24,6 +24,8 @@ const FIELDS = [
   },
   "description",
   "executionId",
+  "gatewayExecutionId",
+  "gatewayInstanceId",
   {
     name: "enableEmailNotification",
     type: "boolean",

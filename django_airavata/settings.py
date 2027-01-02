@@ -61,13 +61,12 @@ INSTALLED_APPS = [
     'wagtail.images',
     'wagtail.search',
     'wagtail.admin',
-    'wagtail.core',
+    'wagtail',
     'wagtail.contrib.styleguide',
 
     # wagtail third party dependencies
     'modelcluster',
     'taggit',
-    'wagtailfontawesome',
     'wagtail_draftail_anchors',
     'wagtailcodeblock',
 
@@ -171,8 +170,6 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -196,8 +193,8 @@ FILE_UPLOAD_HANDLERS = [
 ]
 
 # Django max file size
-DATA_UPLOAD_MAX_MEMORY_SIZE =  64 * 1024 * 1024  # 64 MB
-FILE_UPLOAD_MAX_MEMORY_SIZE =  64 * 1024 * 1024  # 64 MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024  # 64 MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024  # 64 MB
 
 # Tus upload
 # Override and set to a valid tus endpoint, for example
@@ -206,12 +203,10 @@ TUS_ENDPOINT = None
 # Override and set to the directory where tus uploads will be stored
 TUS_DATA_DIR = None
 
-# Max age in days after which archive_user_data will archive user data
+# Age in days after which the server archives a run
 GATEWAY_USER_DATA_ARCHIVE_MAX_AGE_DAYS = None
-# Directory in which to copy archive text listing file and tarball
+# Directory of the archived runs, each at its own path as <run>.tar.zst
 GATEWAY_USER_DATA_ARCHIVE_DIRECTORY = "/tmp"
-# Minimum size of archive file. If archive is smaller than this, the archive is aborted.
-GATEWAY_USER_DATA_ARCHIVE_MINIMUM_ARCHIVE_SIZE_GB = 1
 
 # Legacy (PGA) Portal link - provide a link to the legacy portal
 PGA_URL = None
@@ -232,6 +227,18 @@ REST_FRAMEWORK = {
     # datetime.isoformat only includes fractional seconds if non-zero)
     'DATETIME_FORMAT': "%Y-%m-%dT%H:%M:%S.%fZ",
 }
+
+# The portal's services, each by the path of its implementation. All default to Airavata.
+DEFAULT_PORTAL_SERVICES = {
+    'records': 'django_airavata.services.records.Records',
+    'accounts': 'django_airavata.services.accounts.Accounts',
+    'groups': 'django_airavata.services.groups.Groups',
+    'profiles': 'django_airavata.services.profiles.Profiles',
+    'jobsub': 'django_airavata.services.jobsub.Jobsub',
+}
+# Set these in settings_local.py to replace any of them, and to add the library's apps that the replacements need
+PORTAL_SERVICES = {}
+PORTAL_PLUGINS = []
 
 AUTHENTICATION_BACKENDS = [
     'django_airavata.apps.auth.backends.KeycloakBackend'
@@ -619,6 +626,8 @@ try:
     from django_airavata.settings_local import *  # noqa
 except ImportError:
     pass
+
+INSTALLED_APPS += PORTAL_PLUGINS
 
 # NOTE: custom code must be loaded last so that the above settings take effect
 # for any views, etc. defined or imported by custom code
